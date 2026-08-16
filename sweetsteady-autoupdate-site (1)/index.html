@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SWEET STEADY SCHEDULE</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#FF6FA0">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="SS Schedule">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Zen+Kaku+Gothic+New:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#FFF6FA;
+    --surface:#FFFFFF;
+    --ink:#3A2245;
+    --ink-soft:#7C6688;
+    --pink:#FF6FA0;
+    --pink-deep:#E6428A;
+    --lavender:#B6A2FF;
+    --mint:#5CE0BE;
+    --yellow:#FFD75C;
+    --line:#F0DCE8;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    background:
+      radial-gradient(circle at 8% 8%, #FFE8F1 0%, transparent 40%),
+      radial-gradient(circle at 92% 15%, #EAE3FF 0%, transparent 42%),
+      radial-gradient(circle at 50% 100%, #DFFBF1 0%, transparent 45%),
+      var(--bg);
+    color:var(--ink);
+    font-family:'Zen Kaku Gothic New', sans-serif;
+    padding:28px 16px 60px;
+  }
+  .wrap{max-width:920px;margin:0 auto;}
+
+  header{text-align:center;margin-bottom:22px;}
+  .kicker{
+    font-family:'Fredoka',sans-serif;
+    font-weight:600;
+    letter-spacing:.18em;
+    font-size:12px;
+    color:var(--pink-deep);
+    text-transform:uppercase;
+  }
+  h1{
+    font-family:'Fredoka',sans-serif;
+    font-weight:700;
+    font-size:clamp(32px,7vw,52px);
+    margin:6px 0 4px;
+    background:linear-gradient(100deg,var(--pink) 0%, var(--pink-deep) 45%, var(--lavender) 100%);
+    -webkit-background-clip:text;
+    background-clip:text;
+    color:transparent;
+  }
+  .sub{color:var(--ink-soft);font-size:14px;margin:0;}
+  .src-links{margin-top:10px;font-size:12.5px;color:var(--ink-soft);}
+  .src-links a{color:var(--pink-deep);text-decoration:none;font-weight:700;}
+  .src-links a:hover{text-decoration:underline;}
+
+  .sync-note{
+    background:#FFFDF6;
+    border:1.5px dashed var(--yellow);
+    border-radius:14px;
+    padding:12px 16px;
+    font-size:12.5px;
+    color:var(--ink-soft);
+    line-height:1.7;
+    margin:18px 0 14px;
+    display:flex;
+    justify-content:space-between;
+    gap:12px;
+    flex-wrap:wrap;
+    align-items:center;
+  }
+  .sync-note b{color:var(--ink);}
+  #updatedAt{font-weight:700;color:var(--pink-deep);}
+
+  .notify-bar{
+    display:flex;align-items:center;justify-content:center;gap:10px;
+    margin-bottom:22px;flex-wrap:wrap;
+  }
+  .notify-btn{
+    font-family:'Fredoka',sans-serif;font-weight:600;font-size:12.5px;
+    background:var(--pink-deep);color:#fff;border:none;border-radius:999px;
+    padding:8px 18px;cursor:pointer;transition:.15s;
+  }
+  .notify-btn:hover{transform:translateY(-1px);}
+  .notify-btn[disabled]{background:var(--mint);cursor:default;transform:none;}
+  .notify-hint{font-size:11.5px;color:var(--ink-soft);}
+
+  .legend{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-bottom:22px;}
+  .chip{
+    font-family:'Fredoka',sans-serif;
+    font-weight:600;
+    font-size:11.5px;
+    letter-spacing:.05em;
+    padding:6px 13px;
+    border-radius:999px;
+    color:#fff;
+    cursor:pointer;
+    user-select:none;
+    opacity:.42;
+    transition:opacity .15s, transform .15s;
+    border:none;
+  }
+  .chip.active{opacity:1;transform:translateY(-1px);}
+  .chip:hover{opacity:1;}
+  .chip[data-cat="LIVE"]{background:var(--pink-deep);}
+  .chip[data-cat="EVENT"]{background:var(--lavender);}
+  .chip[data-cat="TOUR"]{background:#FF8FBF;}
+  .chip[data-cat="TV"]{background:var(--yellow);color:#5c4300;}
+  .chip[data-cat="OTHER"]{background:var(--mint);color:#0a4a3b;}
+
+  .month-tabs{display:flex;gap:6px;justify-content:center;margin-bottom:18px;flex-wrap:wrap;}
+  .month-tab{
+    font-family:'Fredoka',sans-serif;
+    font-weight:600;
+    font-size:13px;
+    background:var(--surface);
+    border:2px solid var(--line);
+    color:var(--ink-soft);
+    padding:8px 16px;
+    border-radius:14px;
+    cursor:pointer;
+    transition:.15s;
+  }
+  .month-tab.active{background:var(--ink);border-color:var(--ink);color:#fff;}
+  .month-tab .dot{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--pink);margin-left:6px;}
+  .month-tab.empty .dot{display:none;}
+
+  .cal-card{
+    background:var(--surface);
+    border-radius:26px;
+    padding:22px 20px 14px;
+    box-shadow:0 18px 40px -22px rgba(120,50,90,.35);
+    margin-bottom:26px;
+  }
+  .cal-title{font-family:'Fredoka',sans-serif;font-weight:700;font-size:20px;text-align:center;margin:0 0 14px;}
+  .cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;}
+  .cal-dow{text-align:center;font-size:11px;font-weight:700;color:var(--ink-soft);padding-bottom:6px;}
+  .cal-cell{
+    aspect-ratio:1/1;border-radius:12px;background:#FFF9FB;
+    display:flex;flex-direction:column;align-items:center;justify-content:flex-start;
+    padding:5px 2px;font-size:12px;color:var(--ink-soft);position:relative;
+  }
+  .cal-cell.blank{background:transparent;}
+  .cal-cell.today{background:#FFF1F6;box-shadow:inset 0 0 0 2px var(--pink);font-weight:700;color:var(--pink-deep);}
+  .cal-cell.has-event{cursor:pointer;}
+  .cal-cell.is-past{opacity:.5;}
+  .cal-cell .daynum{font-weight:600;}
+  .cal-dots{display:flex;gap:2px;margin-top:3px;flex-wrap:wrap;justify-content:center;}
+  .cal-dots span{width:5px;height:5px;border-radius:50%;}
+
+  .agenda-title{font-family:'Fredoka',sans-serif;font-weight:700;font-size:15px;color:var(--ink-soft);text-align:center;margin:0 0 14px;letter-spacing:.03em;}
+  .ticket{
+    display:flex;background:var(--surface);border-radius:18px;
+    box-shadow:0 12px 26px -18px rgba(120,50,90,.4);margin-bottom:14px;
+    overflow:hidden;text-decoration:none;color:inherit;transition:transform .15s;
+  }
+  .ticket:hover{transform:translateY(-2px);}
+  .ticket.is-past{opacity:.5;}
+  .ticket.is-past:hover{transform:none;}
+  .ticket-date{
+    font-family:'Fredoka',sans-serif;color:#fff;min-width:78px;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;
+    padding:12px 6px;position:relative;
+  }
+  .ticket-date .m{font-size:11px;font-weight:600;letter-spacing:.08em;opacity:.9;}
+  .ticket-date .d{font-size:26px;font-weight:700;line-height:1;}
+  .ticket-date .w{font-size:10px;font-weight:600;opacity:.9;margin-top:2px;}
+  .ticket-date::after{
+    content:"";position:absolute;right:-7px;top:50%;transform:translateY(-50%);
+    width:14px;height:14px;border-radius:50%;background:var(--bg);box-shadow:0 0 0 4px var(--bg);
+  }
+  .ticket-perf{width:0;border-left:2px dashed rgba(255,255,255,.55);}
+  .ticket-body{flex:1;padding:12px 16px;display:flex;flex-direction:column;justify-content:center;gap:5px;}
+  .ticket-cat{
+    font-family:'Fredoka',sans-serif;font-size:10px;font-weight:700;letter-spacing:.08em;
+    width:fit-content;padding:2px 9px;border-radius:999px;color:#fff;
+  }
+  .ticket-name{font-size:14px;font-weight:700;line-height:1.4;}
+  .ticket-loc{font-size:12px;color:var(--ink-soft);}
+  .ticket-link{font-size:11px;color:var(--pink-deep);font-weight:700;}
+  .ticket-past-badge{font-size:10px;font-weight:700;color:var(--ink-soft);letter-spacing:.05em;}
+
+  .cat-LIVE{background:var(--pink-deep);}
+  .cat-EVENT{background:var(--lavender);}
+  .cat-TOUR{background:#FF8FBF;}
+  .cat-TV{background:var(--yellow);color:#5c4300;}
+  .cat-OTHER{background:var(--mint);color:#0a4a3b;}
+
+  .empty-state{text-align:center;color:var(--ink-soft);font-size:13px;padding:30px 0;}
+  .load-state{text-align:center;color:var(--ink-soft);font-size:13px;padding:40px 0;}
+
+  footer{text-align:center;font-size:11.5px;color:var(--ink-soft);margin-top:30px;line-height:1.8;}
+  footer a{color:var(--pink-deep);text-decoration:none;font-weight:700;}
+
+  @media (max-width:480px){
+    .cal-cell{font-size:10px;}
+    .cal-dots span{width:4px;height:4px;}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div class="kicker">Sweetie's Schedule Board</div>
+    <h1>SWEET STEADY</h1>
+    <p class="sub">今後のスケジュールカレンダー ｜ Upcoming Schedule</p>
+    <div class="src-links">
+      情報元：<a href="https://sweetsteady.asobisystem.com/live_information/schedule/list" target="_blank">公式サイト SCHEDULE</a>
+      ／ <a href="https://twitter.com/SWEET_STEADY" target="_blank">@SWEET_STEADY</a>
+    </div>
+  </header>
+
+  <div class="sync-note">
+    <span>🔄 このカレンダーは毎日自動で公式サイトを確認し、最新の予定に更新しています。終了した予定も消さずに残します。</span>
+    <span>最終更新：<span id="updatedAt">読み込み中…</span></span>
+  </div>
+
+  <div class="notify-bar">
+    <button class="notify-btn" id="notifyBtn">🔔 当日9時に通知を受け取る</button>
+    <span class="notify-hint" id="notifyHint">このサイトのタブを開いている間だけ通知されます</span>
+  </div>
+
+  <div class="legend" id="legend"></div>
+
+  <div class="month-tabs" id="monthTabs"></div>
+
+  <div class="cal-card">
+    <div class="cal-title" id="calTitle"></div>
+    <div class="cal-grid" id="calGrid"></div>
+  </div>
+
+  <div class="agenda-title" id="agendaTitle">この月の予定</div>
+  <div id="agenda"><div class="load-state">スケジュールを読み込み中… 🩷</div></div>
+
+  <footer>
+    Sweetie のみんな、会場で会おうね 🩷 ｜ 出典：SWEET STEADY OFFICIAL FANCLUB /
+    <a href="https://twitter.com/SWEET_STEADY" target="_blank">X (@SWEET_STEADY)</a>
+  </footer>
+</div>
+
+<script>
+const CAT_COLOR = {LIVE:"var(--pink-deep)", EVENT:"var(--lavender)", TOUR:"#FF8FBF", TV:"var(--yellow)", OTHER:"var(--mint)"};
+const CAT_LABEL = {LIVE:"LIVE", EVENT:"EVENT", TOUR:"HALL TOUR", TV:"TV", OTHER:"OTHER"};
+const DOW_JP = ["日","月","火","水","木","金","土"];
+const WEEK_ABBR = ["SUN","MON","TUE","WED","THU","FRI","SAT"];
+
+let EVENTS = [];
+let MONTHS = [];
+let activeCats = new Set();
+let activeMonthIdx = 0;
+const TODAY = new Date();
+TODAY.setHours(0,0,0,0);
+
+function todayStr(){
+  const y = TODAY.getFullYear();
+  const m = String(TODAY.getMonth()+1).padStart(2,"0");
+  const d = String(TODAY.getDate()).padStart(2,"0");
+  return `${y}-${m}-${d}`;
+}
+function isPastDate(dateStr){
+  return new Date(dateStr+"T00:00:00") < TODAY;
+}
+
+function eventsInMonth(y,m){
+  return EVENTS.filter(e=>{
+    const d = new Date(e.date+"T00:00:00");
+    return d.getFullYear()===y && (d.getMonth()+1)===m && activeCats.has(e.cat);
+  });
+}
+
+function buildLegend(){
+  const cats = [...new Set(EVENTS.map(e=>e.cat))];
+  const wrap = document.getElementById("legend");
+  wrap.innerHTML = "";
+  cats.forEach(cat=>{
+    const btn = document.createElement("button");
+    btn.className = "chip active";
+    btn.dataset.cat = cat;
+    btn.style.background = CAT_COLOR[cat] || "var(--mint)";
+    btn.textContent = CAT_LABEL[cat] || cat;
+    btn.onclick = ()=>{
+      if(activeCats.has(cat)){
+        if(activeCats.size>1){ activeCats.delete(cat); btn.classList.remove("active"); }
+      } else {
+        activeCats.add(cat); btn.classList.add("active");
+      }
+      render();
+    };
+    wrap.appendChild(btn);
+  });
+}
+
+function buildMonthTabs(){
+  const wrap = document.getElementById("monthTabs");
+  wrap.innerHTML = "";
+  MONTHS.forEach((mo, idx)=>{
+    const has = eventsInMonth(mo.y, mo.m).length > 0;
+    const btn = document.createElement("button");
+    btn.className = "month-tab" + (idx===activeMonthIdx?" active":"") + (has?"":" empty");
+    btn.innerHTML = `${mo.y}年${mo.m}月<span class="dot"></span>`;
+    btn.onclick = ()=>{ activeMonthIdx = idx; render(); };
+    wrap.appendChild(btn);
+  });
+}
+
+function buildCalendarGrid(y,m){
+  document.getElementById("calTitle").textContent = `${y} / ${String(m).padStart(2,"0")}`;
+  const grid = document.getElementById("calGrid");
+  grid.innerHTML = "";
+  DOW_JP.forEach(d=>{
+    const el = document.createElement("div");
+    el.className = "cal-dow";
+    el.textContent = d;
+    grid.appendChild(el);
+  });
+
+  const firstDay = new Date(y, m-1, 1);
+  const startOffset = firstDay.getDay();
+  const daysInMonth = new Date(y, m, 0).getDate();
+
+  for(let i=0;i<startOffset;i++){
+    const blank = document.createElement("div");
+    blank.className = "cal-cell blank";
+    grid.appendChild(blank);
+  }
+
+  for(let day=1; day<=daysInMonth; day++){
+    const cell = document.createElement("div");
+    const dateStr = `${y}-${String(m).padStart(2,"0")}-${String(day).padStart(2,"0")}`;
+    const dayEvents = EVENTS.filter(e=>e.date===dateStr && activeCats.has(e.cat));
+    const isToday = (y===TODAY.getFullYear() && m===TODAY.getMonth()+1 && day===TODAY.getDate());
+    const past = isPastDate(dateStr) && !isToday;
+
+    cell.className = "cal-cell" + (isToday?" today":"") + (dayEvents.length?" has-event":"") + (past && dayEvents.length ? " is-past" : "");
+    cell.innerHTML = `<span class="daynum">${day}</span>`;
+
+    if(dayEvents.length){
+      const dots = document.createElement("div");
+      dots.className = "cal-dots";
+      dayEvents.forEach(e=>{
+        const dot = document.createElement("span");
+        dot.style.background = CAT_COLOR[e.cat] || "var(--mint)";
+        dots.appendChild(dot);
+      });
+      cell.appendChild(dots);
+      cell.title = dayEvents.map(e=>e.title).join(" / ");
+      cell.onclick = ()=>{ window.open(dayEvents[0].url, "_blank"); };
+    }
+    grid.appendChild(cell);
+  }
+}
+
+function buildAgenda(y,m){
+  const list = eventsInMonth(y,m).sort((a,b)=>a.date.localeCompare(b.date));
+  const wrap = document.getElementById("agenda");
+  wrap.innerHTML = "";
+
+  if(list.length===0){
+    wrap.innerHTML = `<div class="empty-state">この月の公開スケジュールはまだありません 🩷<br>公式サイト／Xをチェックしてね</div>`;
+    return;
+  }
+
+  list.forEach(e=>{
+    const d = new Date(e.date+"T00:00:00");
+    const past = isPastDate(e.date);
+    const a = document.createElement("a");
+    a.className = "ticket" + (past ? " is-past" : "");
+    a.href = e.url;
+    a.target = "_blank";
+    a.innerHTML = `
+      <div class="ticket-date" style="background:${CAT_COLOR[e.cat] || 'var(--mint)'}">
+        <div class="m">${d.getMonth()+1}月</div>
+        <div class="d">${d.getDate()}</div>
+        <div class="w">${WEEK_ABBR[d.getDay()]}</div>
+      </div>
+      <div class="ticket-perf"></div>
+      <div class="ticket-body">
+        <span class="ticket-cat cat-${e.cat}">${CAT_LABEL[e.cat] || e.cat}</span>
+        <div class="ticket-name">${e.title}</div>
+        ${e.loc ? `<div class="ticket-loc">📍 ${e.loc}</div>` : ""}
+        ${past ? `<div class="ticket-past-badge">終了しました</div>` : `<div class="ticket-link">公式ページを見る →</div>`}
+      </div>
+    `;
+    wrap.appendChild(a);
+  });
+}
+
+function render(){
+  if(MONTHS.length===0){
+    document.getElementById("agenda").innerHTML = `<div class="empty-state">予定データがありません</div>`;
+    return;
+  }
+  const mo = MONTHS[activeMonthIdx];
+  buildMonthTabs();
+  buildCalendarGrid(mo.y, mo.m);
+  buildAgenda(mo.y, mo.m);
+}
+
+/* ===== 当日9時通知（シンプル版：タブを開いている間だけ） ===== */
+const notifyBtn = document.getElementById("notifyBtn");
+const notifyHint = document.getElementById("notifyHint");
+
+function updateNotifyUI(){
+  if(!("Notification" in window)){
+    notifyBtn.disabled = true;
+    notifyBtn.textContent = "🔕 このブラウザは通知非対応です";
+    return;
+  }
+  if(Notification.permission === "granted"){
+    notifyBtn.disabled = true;
+    notifyBtn.textContent = "🔔 通知はオンです";
+    notifyHint.textContent = "このタブを開いていれば、予定がある日の9時にお知らせします";
+  } else if(Notification.permission === "denied"){
+    notifyBtn.disabled = true;
+    notifyBtn.textContent = "🔕 通知がブロックされています";
+    notifyHint.textContent = "ブラウザの設定から通知を許可してください";
+  }
+}
+
+notifyBtn.addEventListener("click", async ()=>{
+  if(!("Notification" in window)) return;
+  const perm = await Notification.requestPermission();
+  updateNotifyUI();
+  if(perm === "granted"){
+    new Notification("SWEET STEADY", { body: "通知をオンにしました🩷 予定がある日の9時にお知らせします", icon: "icon-192.png" });
+  }
+});
+
+function checkAndNotify(){
+  if(!("Notification" in window) || Notification.permission !== "granted") return;
+  const now = new Date();
+  if(now.getHours() < 9) return;
+
+  const t = todayStr();
+  const todays = EVENTS.filter(e=>e.date===t);
+  if(todays.length===0) return;
+
+  const key = "ss_notified_" + t;
+  if(localStorage.getItem(key)) return;
+
+  todays.forEach(e=>{
+    new Notification("📅 本日のSWEET STEADY予定", { body: e.title + (e.loc ? ` ／ ${e.loc}` : ""), icon: "icon-192.png" });
+  });
+  localStorage.setItem(key, "1");
+}
+
+async function init(){
+  updateNotifyUI();
+  try{
+    const res = await fetch("data.json", {cache:"no-store"});
+    const payload = await res.json();
+
+    EVENTS = payload.events || [];
+
+    const monthKeySet = new Set(EVENTS.map(e=>{
+      const d = new Date(e.date+"T00:00:00");
+      return `${d.getFullYear()}-${d.getMonth()+1}`;
+    }));
+    MONTHS = [...monthKeySet].map(k=>{
+      const [y,m] = k.split("-").map(Number);
+      return {y,m};
+    }).sort((a,b)=> a.y===b.y ? a.m-b.m : a.y-b.y);
+
+    activeMonthIdx = Math.max(0, MONTHS.findIndex(mo => mo.y > TODAY.getFullYear() || (mo.y===TODAY.getFullYear() && mo.m >= TODAY.getMonth()+1)));
+    if(activeMonthIdx === -1) activeMonthIdx = Math.max(0, MONTHS.length - 1);
+
+    activeCats = new Set(EVENTS.map(e=>e.cat));
+
+    const updated = new Date(payload.updated_at);
+    document.getElementById("updatedAt").textContent = updated.toLocaleString("ja-JP", {
+      year:"numeric", month:"2-digit", day:"2-digit", hour:"2-digit", minute:"2-digit"
+    });
+
+    buildLegend();
+    render();
+    checkAndNotify();
+    setInterval(checkAndNotify, 60 * 1000);
+  }catch(err){
+    document.getElementById("agenda").innerHTML = `<div class="empty-state">スケジュールの読み込みに失敗しました 🥲<br>${err}</div>`;
+    document.getElementById("updatedAt").textContent = "取得エラー";
+  }
+}
+
+init();
+
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("service-worker.js").catch(() => {});
+  });
+}
+</script>
+</body>
+</html>
